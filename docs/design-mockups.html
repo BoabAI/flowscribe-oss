@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Process Mapping — 5 Apple-Native Directions</title>
+<style>
+  /* ============================================================
+     BASE
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -200px, #f4f4f7, transparent),
+      #eaeaee;
+    color: #1d1d1f;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body { padding: 72px 28px 120px; }
+  .page { max-width: 1160px; margin: 0 auto; }
+
+  .page-eyebrow {
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #86868b;
+    margin-bottom: 14px;
+  }
+  .page-title {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    line-height: 1.05;
+    margin-bottom: 14px;
+  }
+  .page-sub {
+    font-size: 18px;
+    line-height: 1.5;
+    color: #515154;
+    max-width: 680px;
+    letter-spacing: -0.012em;
+    margin-bottom: 64px;
+  }
+
+  /* ============================================================
+     MOCKUP WRAPPER
+     ============================================================ */
+  .mockup-block { margin-bottom: 72px; }
+  .mockup-head {
+    display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .mockup-num {
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 11px; font-weight: 500;
+    color: #86868b; letter-spacing: 0.1em;
+  }
+  .mockup-name {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display";
+    font-size: 26px; font-weight: 600;
+    letter-spacing: -0.022em;
+  }
+  .mockup-desc {
+    font-size: 14px; color: #6e6e73;
+    letter-spacing: -0.008em;
+    flex-basis: 100%;
+    max-width: 680px;
+    line-height: 1.5;
+  }
+
+  .mockup {
+    width: 100%;
+    aspect-ratio: 1000/620;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.06),
+      0 28px 56px -16px rgba(0,0,0,0.22);
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Traffic-light dots (reused) */
+  .tl { display: inline-flex; gap: 8px; align-items: center; }
+  .tl span { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .tl .r { background: #FF5F57; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.12); }
+  .tl .y { background: #FEBC2E; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.12); }
+  .tl .g { background: #28C840; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.12); }
+
+  /* ============================================================
+     1. PRO STUDIO — Final Cut / Logic lineage
+     ============================================================ */
+  .m-pro {
+    background: #18181b;
+    color: #f0f0f2;
+    display: grid;
+    grid-template-columns: 232px 1fr;
+    grid-template-rows: 48px 1fr;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  }
+  .m-pro .chrome {
+    grid-column: 1 / -1;
+    background: linear-gradient(#2e2e32, #222226);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    display: flex; align-items: center; padding: 0 14px; gap: 18px;
+    position: relative; z-index: 2;
+  }
+  .m-pro .chrome .title {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display";
+    font-size: 13px; font-weight: 600; color: #f0f0f2;
+    letter-spacing: -0.01em;
+    margin-left: 6px;
+  }
+  .m-pro .chrome .spacer { flex: 1; }
+  .m-pro .record-btn {
+    background: linear-gradient(#FFB03A, #FF8E0A);
+    color: #18181b;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 7px;
+    font-weight: 600; font-size: 12.5px;
+    letter-spacing: -0.005em;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.45),
+      inset 0 -1px 0 rgba(0,0,0,0.12),
+      0 1px 2px rgba(0,0,0,0.4);
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .m-pro .record-btn::before {
+    content: "";
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #9C1B1B;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .m-pro .live-btn {
+    background: rgba(255,255,255,0.05);
+    color: #f0f0f2;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 5px 12px;
+    border-radius: 7px; font-size: 12px; font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+  .m-pro .status {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #86868b;
+    font-weight: 500;
+  }
+  .m-pro .status .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #515155;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.03);
+  }
+  .m-pro .sidebar {
+    background: #1f1f23;
+    border-right: 1px solid rgba(255,255,255,0.05);
+    padding: 18px 16px;
+    position: relative;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .m-pro .sidebar-header {
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #86868b;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+  .m-pro .wave {
+    position: absolute;
+    top: 40px; left: 16px; right: 16px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,159,10,0.55) 50%, transparent 100%);
+    animation: pro-wave 2.6s ease-in-out infinite;
+  }
+  @keyframes pro-wave {
+    0%, 100% { opacity: 0.15; transform: scaleX(0.7); }
+    50%      { opacity: 0.7;  transform: scaleX(1.1); }
+  }
+  .m-pro .sidebar-empty {
+    font-size: 12.5px; color: #515155;
+    font-style: italic;
+    letter-spacing: -0.01em;
+    margin-top: 6px;
+  }
+  .m-pro .canvas {
+    background-color: #0e0e10;
+    background-image:
+      radial-gradient(circle at center, rgba(255,255,255,0.09) 1px, transparent 1.2px);
+    background-size: 16px 16px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .m-pro .canvas::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.5) 100%);
+    pointer-events: none;
+  }
+  .m-pro .empty-msg {
+    color: #4c4c50;
+    font-size: 13px;
+    letter-spacing: -0.005em;
+    position: relative;
+  }
+
+  /* ============================================================
+     2. MARBLE — Notes / Pages / Freeform
+     ============================================================ */
+  .m-marble {
+    background: #FBF9F4;
+    color: #1c1c1e;
+    display: grid;
+    grid-template-columns: 232px 1fr;
+    grid-template-rows: 48px 1fr;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text";
+    position: relative;
+  }
+  .m-marble::before {
+    /* paper grain */
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 10;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    mix-blend-mode: multiply;
+  }
+  .m-marble .chrome {
+    grid-column: 1 / -1;
+    background: #F5F3ED;
+    border-bottom: 0.5px solid #E5E0D4;
+    display: flex; align-items: center; padding: 0 14px; gap: 18px;
+    position: relative; z-index: 2;
+  }
+  .m-marble .chrome .title {
+    font-family: ui-serif, "New York", "Times New Roman", serif;
+    font-style: italic;
+    font-size: 15px; color: #1c1c1e;
+    letter-spacing: -0.01em;
+    margin-left: 6px;
+  }
+  .m-marble .spacer { flex: 1; }
+  .m-marble .record-btn {
+    background: #1E3A8A;
+    color: #FBF9F4;
+    border: none;
+    padding: 7px 16px;
+    border-radius: 9px;
+    font-weight: 500; font-size: 12.5px;
+    letter-spacing: -0.005em;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(30,58,138,0.25);
+  }
+  .m-marble .live-btn {
+    background: #FBF9F4;
+    color: #1c1c1e;
+    border: 0.5px solid #E5E0D4;
+    padding: 6px 13px;
+    border-radius: 9px; font-size: 12.5px; font-weight: 500;
+  }
+  .m-marble .status {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px;
+    color: #86868b;
+    font-weight: 500;
+  }
+  .m-marble .status .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #FFCC00;
+    box-shadow: 0 0 0 3px rgba(255,204,0,0.15);
+    animation: marble-blink 3.4s ease-in-out infinite;
+  }
+  @keyframes marble-blink {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+  .m-marble .sidebar {
+    background: #F5F3ED;
+    border-right: 0.5px solid #E5E0D4;
+    padding: 22px 18px;
+    position: relative;
+  }
+  .m-marble .sidebar-header {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #86868b;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .m-marble .sidebar-empty {
+    font-family: ui-serif, "New York", serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #a8a099;
+    letter-spacing: -0.005em;
+  }
+  .m-marble .canvas {
+    background-color: #FBF9F4;
+    background-image:
+      radial-gradient(circle, #E5DFD0 1px, transparent 1.2px);
+    background-size: 18px 18px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .m-marble .empty-msg {
+    font-family: ui-serif, "New York", serif;
+    font-style: italic;
+    font-size: 17px;
+    color: #a8a099;
+    letter-spacing: -0.01em;
+    max-width: 360px;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ============================================================
+     3. VENTURA VIBRANCY — macOS system utility
+     ============================================================ */
+  .m-ventura {
+    /* backdrop behind translucent panels */
+    background:
+      linear-gradient(135deg, #c9d4ff 0%, #f8e1ef 40%, #ffe8d1 80%, #fff6cf 100%);
+    display: grid;
+    grid-template-columns: 228px 1fr;
+    grid-template-rows: 52px 1fr;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text";
+    color: #1d1d1f;
+    position: relative;
+  }
+  .m-ventura .chrome {
+    grid-column: 1 / -1;
+    background: rgba(246,246,246,0.65);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border-bottom: 0.5px solid rgba(0,0,0,0.1);
+    display: flex; align-items: center; padding: 0 14px; gap: 18px;
+    position: relative; z-index: 3;
+  }
+  .m-ventura .chrome .title {
+    font-size: 13px; font-weight: 600; color: #1d1d1f;
+    letter-spacing: -0.005em;
+    margin-left: 6px;
+  }
+  .m-ventura .spacer { flex: 1; }
+  .m-ventura .record-btn {
+    background: #FF453A;
+    color: white;
+    border: none;
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-weight: 500; font-size: 13px;
+    letter-spacing: -0.005em;
+    box-shadow: 0 0.5px 1px rgba(0,0,0,0.15), inset 0 0.5px 0 rgba(255,255,255,0.25);
+    cursor: pointer;
+  }
+  .m-ventura .segmented {
+    display: inline-flex;
+    background: rgba(0,0,0,0.06);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 1px;
+  }
+  .m-ventura .segmented button {
+    border: none;
+    background: transparent;
+    padding: 4px 10px;
+    font-size: 12px; font-weight: 500;
+    color: #1d1d1f;
+    border-radius: 5px;
+    letter-spacing: -0.005em;
+    cursor: pointer;
+  }
+  .m-ventura .segmented .active {
+    background: white;
+    box-shadow: 0 0.5px 2px rgba(0,0,0,0.15);
+  }
+  .m-ventura .status {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px;
+    color: #6e6e73;
+    font-weight: 500;
+  }
+  .m-ventura .status .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #aeaeb2;
+  }
+  .m-ventura .sidebar {
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border-right: 0.5px solid rgba(0,0,0,0.08);
+    padding: 14px 12px;
+    position: relative;
+  }
+  .m-ventura .sidebar-header {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6e6e73;
+    font-weight: 600;
+    padding: 4px 8px;
+    margin-bottom: 4px;
+  }
+  .m-ventura .sidebar-empty {
+    font-size: 13px; color: #86868b;
+    padding: 4px 8px;
+    font-style: italic;
+    letter-spacing: -0.005em;
+  }
+  .m-ventura .canvas {
+    background: #F6F6F6;
+    background-image:
+      radial-gradient(circle, #D1D1D6 1px, transparent 1.2px);
+    background-size: 16px 16px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .m-ventura .empty-msg {
+    color: #86868b;
+    font-size: 13.5px;
+    letter-spacing: -0.005em;
+  }
+
+  /* ============================================================
+     4. VISION GLASS — visionOS spatial
+     ============================================================ */
+  .m-vision {
+    background:
+      radial-gradient(800px 400px at 50% -100px, rgba(138,180,248,0.18), transparent 60%),
+      radial-gradient(600px 400px at 90% 110%, rgba(196,167,231,0.15), transparent 60%),
+      #07070b;
+    color: white;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    grid-template-rows: 56px 1fr;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text";
+    position: relative;
+    overflow: hidden;
+  }
+  .m-vision::before {
+    /* breathing bloom */
+    content: ""; position: absolute; inset: -20% -10%;
+    background: radial-gradient(ellipse at 50% 30%, rgba(138,180,248,0.15), transparent 60%);
+    animation: vision-breath 5.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes vision-breath {
+    0%, 100% { opacity: 0.6; transform: scale(0.95); }
+    50%      { opacity: 1;   transform: scale(1.08); }
+  }
+  .m-vision .chrome {
+    grid-column: 1 / -1;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(32px) saturate(160%);
+    -webkit-backdrop-filter: blur(32px) saturate(160%);
+    border-bottom: 0.5px solid rgba(255,255,255,0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.08),
+      0 8px 24px rgba(0,0,0,0.25);
+    display: flex; align-items: center; padding: 0 18px; gap: 18px;
+    position: relative; z-index: 3;
+  }
+  .m-vision .chrome .title {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display";
+    font-size: 14px; font-weight: 500;
+    letter-spacing: -0.005em;
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0 0 18px rgba(255,255,255,0.15);
+  }
+  .m-vision .spacer { flex: 1; }
+  .m-vision .record-btn {
+    background: radial-gradient(circle at 30% 30%, #ff8088, #d63643);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 7px 18px;
+    border-radius: 999px;
+    font-weight: 500; font-size: 13px;
+    letter-spacing: -0.005em;
+    box-shadow:
+      0 0 24px rgba(214,54,67,0.45),
+      inset 0 1px 0 rgba(255,255,255,0.35),
+      0 4px 12px rgba(0,0,0,0.4);
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .m-vision .record-btn::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 8px rgba(255,255,255,0.9);
+  }
+  .m-vision .live-btn {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 6px 14px;
+    border-radius: 999px; font-size: 12.5px; font-weight: 500;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+    letter-spacing: -0.005em;
+  }
+  .m-vision .status {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+  .m-vision .status .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+    box-shadow: 0 0 8px rgba(255,255,255,0.25);
+  }
+  .m-vision .sidebar {
+    margin: 14px 0 14px 14px;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 22px 20px;
+    box-shadow:
+      0 24px 48px rgba(0,0,0,0.4),
+      0 2px 8px rgba(0,0,0,0.3),
+      inset 0 1px 0 rgba(255,255,255,0.12);
+    position: relative;
+  }
+  .m-vision .sidebar-header {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .m-vision .sidebar-empty {
+    font-size: 13.5px; color: rgba(255,255,255,0.35);
+    font-style: italic;
+    letter-spacing: -0.005em;
+  }
+  .m-vision .canvas {
+    margin: 14px;
+    background:
+      radial-gradient(1000px 600px at 50% 50%, rgba(138,180,248,0.05), transparent 60%),
+      rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    box-shadow:
+      0 24px 48px rgba(0,0,0,0.35),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .m-vision .canvas::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at center, rgba(255,255,255,0.07) 0.8px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+  .m-vision .empty-msg {
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    letter-spacing: -0.005em;
+    text-shadow: 0 0 12px rgba(255,255,255,0.15);
+    position: relative;
+  }
+
+  /* ============================================================
+     5. GRAPHITE — Apple.com / Developer / Xcode docs
+     ============================================================ */
+  .m-graphite {
+    background: #F5F5F7;
+    color: #1d1d1f;
+    display: grid;
+    grid-template-columns: 232px 1fr;
+    grid-template-rows: 52px 1fr;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text";
+  }
+  .m-graphite .chrome {
+    grid-column: 1 / -1;
+    background: white;
+    border-bottom: 1px solid #D2D2D7;
+    display: flex; align-items: center; padding: 0 20px; gap: 20px;
+  }
+  .m-graphite .chrome .title {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display";
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    color: #1d1d1f;
+  }
+  .m-graphite .spacer { flex: 1; }
+  .m-graphite .record-btn {
+    background: #1d1d1f;
+    color: white;
+    border: none;
+    padding: 7px 16px;
+    border-radius: 980px;
+    font-weight: 500; font-size: 12.5px;
+    letter-spacing: -0.005em;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .m-graphite .record-btn::before {
+    content: "";
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #FF3B30;
+  }
+  .m-graphite .live-btn {
+    background: transparent;
+    color: #1d1d1f;
+    border: 1px solid #D2D2D7;
+    padding: 6px 14px;
+    border-radius: 980px; font-size: 12.5px; font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+  .m-graphite .status {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: #86868b;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  .m-graphite .status .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #30D158;
+    box-shadow: 0 0 0 3px rgba(48,209,88,0.15);
+    animation: graphite-pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes graphite-pulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(48,209,88,0.1); }
+    50%      { box-shadow: 0 0 0 5px rgba(48,209,88,0.2); }
+  }
+  .m-graphite .sidebar {
+    background: white;
+    border-right: 1px solid #D2D2D7;
+    padding: 24px 20px;
+    position: relative;
+  }
+  .m-graphite .sidebar::after {
+    /* left edge green reading progress */
+    content: "";
+    position: absolute; left: 0; top: 24px;
+    width: 2px; height: 60%;
+    background: linear-gradient(#30D158, rgba(48,209,88,0));
+    opacity: 0.4;
+  }
+  .m-graphite .sidebar-header {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display";
+    font-size: 13px;
+    letter-spacing: -0.01em;
+    color: #1d1d1f;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .m-graphite .sidebar-empty {
+    font-size: 13px; color: #86868b;
+    letter-spacing: -0.005em;
+    line-height: 1.5;
+  }
+  .m-graphite .canvas {
+    background: #F5F5F7;
+    background-image:
+      linear-gradient(to bottom, rgba(0,0,0,0.04) 1px, transparent 1px);
+    background-size: 100% 24px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .m-graphite .empty-msg {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display";
+    color: #86868b;
+    font-size: 15px;
+    letter-spacing: -0.014em;
+    font-weight: 400;
+    max-width: 380px;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  .footer {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid #d2d2d7;
+    font-size: 13px;
+    color: #86868b;
+    letter-spacing: -0.005em;
+    line-height: 1.6;
+  }
+  .footer strong { color: #1d1d1f; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="page">
+
+    <div class="page-eyebrow">PROCESS MAPPING · 5 APPLE-NATIVE DIRECTIONS</div>
+    <h1 class="page-title">Five ways this could feel<br/>like an Apple product.</h1>
+    <p class="page-sub">
+      Same app. Same layout. Five completely different positions within Apple's
+      own visual ecosystem — from a Final Cut–grade pro instrument to a
+      visionOS-era spatial interface. Each mockup is live HTML/CSS with real
+      vibrancy, typography, and motion.
+    </p>
+
+    <!-- ============================= 1 ============================= -->
+    <div class="mockup-block">
+      <div class="mockup-head">
+        <span class="mockup-num">01 / PRO STUDIO</span>
+        <span class="mockup-name">The serious instrument</span>
+        <span class="mockup-desc">
+          Final Cut Pro / Logic Pro lineage. Dark tinted chrome, amber record
+          affordance, technical dot-grid on near-black canvas. Signature: a
+          subtle amber waveform breathing beneath the TRANSCRIPT header when
+          the app is active.
+        </span>
+      </div>
+      <div class="mockup m-pro">
+        <div class="chrome">
+          <span class="tl"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+          <span class="title">Process Mapping</span>
+          <span class="spacer"></span>
+          <button class="record-btn">Start Recording</button>
+          <button class="live-btn">Live Viewer</button>
+          <span class="status"><span class="dot"></span>Idle</span>
+        </div>
+        <aside class="sidebar">
+          <div class="sidebar-header">Transcript</div>
+          <div class="wave"></div>
+          <div class="sidebar-empty">No transcript yet</div>
+        </aside>
+        <main class="canvas">
+          <div class="empty-msg">No diagram yet — start recording to generate a workflow diagram</div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ============================= 2 ============================= -->
+    <div class="mockup-block">
+      <div class="mockup-head">
+        <span class="mockup-num">02 / MARBLE</span>
+        <span class="mockup-name">The thinking space</span>
+        <span class="mockup-desc">
+          Notes / Pages / Freeform lineage. Warm paper, hairline borders, a
+          single indigo for primary action, a soft yellow live dot, and
+          New York italic for empty-states and diagram titles. Subtle paper
+          grain overlay throughout.
+        </span>
+      </div>
+      <div class="mockup m-marble">
+        <div class="chrome">
+          <span class="tl"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+          <span class="title">Process Mapping</span>
+          <span class="spacer"></span>
+          <button class="record-btn">Start Recording</button>
+          <button class="live-btn">Live Viewer</button>
+          <span class="status"><span class="dot"></span>Idle</span>
+        </div>
+        <aside class="sidebar">
+          <div class="sidebar-header">Transcript</div>
+          <div class="sidebar-empty">No transcript yet</div>
+        </aside>
+        <main class="canvas">
+          <div class="empty-msg">No diagram yet — start recording to generate a workflow diagram</div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ============================= 3 ============================= -->
+    <div class="mockup-block">
+      <div class="mockup-head">
+        <span class="mockup-num">03 / VENTURA VIBRANCY</span>
+        <span class="mockup-name">The native system utility</span>
+        <span class="mockup-desc">
+          macOS Ventura / Sonoma — translucent sidebar with real
+          <code style="font-family:'SF Mono',monospace;font-size:12px;">backdrop-filter</code>,
+          system red record button, segmented control toggle, system blue
+          throughout. The wallpaper-bleed color palette is deliberate — that's
+          exactly how vibrancy reads on a real Mac.
+        </span>
+      </div>
+      <div class="mockup m-ventura">
+        <div class="chrome">
+          <span class="tl"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+          <span class="title">Process Mapping</span>
+          <span class="spacer"></span>
+          <button class="record-btn">Start Recording</button>
+          <span class="segmented">
+            <button>Diagram</button>
+            <button class="active">Live Viewer</button>
+          </span>
+          <span class="status"><span class="dot"></span>Idle</span>
+        </div>
+        <aside class="sidebar">
+          <div class="sidebar-header">Transcript</div>
+          <div class="sidebar-empty">No transcript yet</div>
+        </aside>
+        <main class="canvas">
+          <div class="empty-msg">No diagram yet — start recording to generate a workflow diagram</div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ============================= 4 ============================= -->
+    <div class="mockup-block">
+      <div class="mockup-head">
+        <span class="mockup-num">04 / VISION GLASS</span>
+        <span class="mockup-name">The spatial surface</span>
+        <span class="mockup-desc">
+          visionOS lineage. Floating frosted-glass panels with double shadows
+          for perceived depth, a glowing record pill, text with subtle
+          bloom. The whole window breathes: the ambient light behind the
+          panels expands and contracts every ~5.5 seconds.
+        </span>
+      </div>
+      <div class="mockup m-vision">
+        <div class="chrome">
+          <span class="tl"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+          <span class="title">Process Mapping</span>
+          <span class="spacer"></span>
+          <button class="record-btn">Start Recording</button>
+          <button class="live-btn">Live Viewer</button>
+          <span class="status"><span class="dot"></span>Idle</span>
+        </div>
+        <aside class="sidebar">
+          <div class="sidebar-header">Transcript</div>
+          <div class="sidebar-empty">No transcript yet</div>
+        </aside>
+        <main class="canvas">
+          <div class="empty-msg">No diagram yet — start recording to generate a workflow diagram</div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ============================= 5 ============================= -->
+    <div class="mockup-block">
+      <div class="mockup-head">
+        <span class="mockup-num">05 / GRAPHITE</span>
+        <span class="mockup-name">The engineering-grade document</span>
+        <span class="mockup-desc">
+          Apple.com / Developer documentation lineage. Three grays, one green.
+          Baseline grid instead of dot grid — more architectural. Pill-shaped
+          primary button (Apple.com pattern). Restraint is the statement.
+        </span>
+      </div>
+      <div class="mockup m-graphite">
+        <div class="chrome">
+          <span class="tl"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+          <span class="title">Process Mapping</span>
+          <span class="spacer"></span>
+          <button class="record-btn">Start Recording</button>
+          <button class="live-btn">Live Viewer</button>
+          <span class="status"><span class="dot"></span>Idle</span>
+        </div>
+        <aside class="sidebar">
+          <div class="sidebar-header">Transcript</div>
+          <div class="sidebar-empty">No transcript yet</div>
+        </aside>
+        <main class="canvas">
+          <div class="empty-msg">No diagram yet — start recording to generate a workflow diagram</div>
+        </main>
+      </div>
+    </div>
+
+    <div class="footer">
+      <strong>How to view:</strong> open this file directly in Safari for the most
+      authentic rendering — vibrancy, SF Pro, and New York all render natively.
+      Chrome / Firefox will fall back on the backdrop-filter and font stacks but
+      still give you a faithful preview.
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,349 @@
+@import "tailwindcss";
+
+/* =========================================================================
+   VISION GLASS — visionOS-inspired design system
+   ========================================================================= */
+
+:root {
+  /* Surfaces */
+  --vg-bg:              #07070b;
+  --vg-bg-2:            #0a0a10;
+  --vg-glass:           rgba(255, 255, 255, 0.06);
+  --vg-glass-strong:    rgba(255, 255, 255, 0.09);
+  --vg-glass-stroke:    rgba(255, 255, 255, 0.10);
+  --vg-glass-highlight: rgba(255, 255, 255, 0.14);
+
+  /* Ambient light */
+  --vg-glow-blue:       rgba(138, 180, 248, 0.18);
+  --vg-glow-purple:     rgba(196, 167, 231, 0.15);
+  --vg-glow-soft:       rgba(138, 180, 248, 0.12);
+
+  /* Text */
+  --vg-text:            rgba(255, 255, 255, 0.92);
+  --vg-text-muted:      rgba(255, 255, 255, 0.55);
+  --vg-text-dim:        rgba(255, 255, 255, 0.35);
+  --vg-text-faint:      rgba(255, 255, 255, 0.20);
+
+  /* State colors (with built-in bloom) */
+  --vg-red:             radial-gradient(circle at 30% 30%, #ff8088, #d63643);
+  --vg-red-glow:        rgba(214, 54, 67, 0.45);
+  --vg-amber:           radial-gradient(circle at 30% 30%, #ffd06a, #e58a1a);
+  --vg-amber-glow:      rgba(229, 138, 26, 0.40);
+  --vg-green:           radial-gradient(circle at 30% 30%, #88f0a8, #1aaa4e);
+  --vg-green-glow:      rgba(26, 170, 78, 0.40);
+  --vg-blue:            radial-gradient(circle at 30% 30%, #9cc8ff, #3b82f6);
+  --vg-blue-glow:       rgba(59, 130, 246, 0.40);
+
+  /* Radii */
+  --vg-r-panel:         20px;
+  --vg-r-button:        999px;
+  --vg-r-small:         12px;
+
+  /* Typography */
+  --vg-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+  --vg-font-text:    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+  --vg-font-mono:    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  background: var(--vg-bg);
+  color: var(--vg-text);
+  font-family: var(--vg-font-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.005em;
+  overflow: hidden;
+}
+
+/* =========================================================================
+   AMBIENT STAGE — deep-space backdrop with breathing bloom
+   ========================================================================= */
+
+.vg-stage {
+  position: relative;
+  background:
+    radial-gradient(900px 500px at 50% -80px, var(--vg-glow-blue), transparent 60%),
+    radial-gradient(700px 500px at 95% 115%, var(--vg-glow-purple), transparent 60%),
+    var(--vg-bg);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.vg-stage::before {
+  /* breathing bloom — the signature motion */
+  content: "";
+  position: absolute;
+  inset: -15% -10%;
+  background: radial-gradient(ellipse at 50% 28%, var(--vg-glow-soft), transparent 65%);
+  animation: vg-breath 5.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes vg-breath {
+  0%, 100% { opacity: 0.55; transform: scale(0.95); }
+  50%      { opacity: 1;    transform: scale(1.08); }
+}
+
+/* =========================================================================
+   GLASS SURFACES — frosted panels that appear to float in 3D
+   ========================================================================= */
+
+.vg-glass {
+  background:
+    linear-gradient(var(--vg-glass), var(--vg-glass)),
+    rgba(14, 14, 20, 0.55);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid var(--vg-glass-stroke);
+  border-radius: var(--vg-r-panel);
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.40),
+    0 2px 8px rgba(0, 0, 0, 0.30),
+    inset 0 1px 0 var(--vg-glass-highlight);
+  position: relative;
+  z-index: 1;
+}
+
+.vg-chrome {
+  /* top toolbar — also the window drag handle. The menubar popup is
+     frame-less (no traffic lights), so the whole bar is draggable and
+     we don't reserve space on the left for system controls. */
+  background:
+    linear-gradient(var(--vg-glass), var(--vg-glass)),
+    rgba(14, 14, 20, 0.72);
+  backdrop-filter: blur(32px) saturate(160%);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+  border-bottom: 1px solid var(--vg-glass-stroke);
+  box-shadow:
+    inset 0 1px 0 var(--vg-glass-highlight),
+    0 8px 24px rgba(0, 0, 0, 0.25);
+  position: relative;
+  z-index: 2;
+
+  flex: 0 0 auto;
+  flex-shrink: 0;
+
+  /* The window drag region — the whole bar is draggable, but buttons
+     within it opt out via no-drag (set in the component). */
+  -webkit-app-region: drag;
+}
+
+/* =========================================================================
+   BUTTONS
+   ========================================================================= */
+
+.vg-btn,
+.vg-pill {
+  -webkit-app-region: no-drag;   /* keep buttons clickable inside the drag chrome */
+}
+
+.vg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--vg-glass-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--vg-text);
+  border: 1px solid var(--vg-glass-stroke);
+  padding: 6px 14px;
+  border-radius: var(--vg-r-button);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, transform 120ms ease;
+  font-family: var(--vg-font-text);
+}
+.vg-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.vg-btn:active { transform: translateY(0.5px); }
+.vg-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Primary action: glowing orb-pill. Used for Start/Resume/Primary actions. */
+.vg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 7px 18px;
+  border-radius: var(--vg-r-button);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.40);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 240ms ease;
+  font-family: var(--vg-font-text);
+}
+.vg-pill::before {
+  content: "";
+  width: 8px; height: 8px; border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+}
+.vg-pill:hover { transform: translateY(-0.5px); }
+.vg-pill:active { transform: translateY(0.5px); }
+
+.vg-pill--red {
+  background: var(--vg-red);
+  box-shadow:
+    0 0 24px var(--vg-red-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.vg-pill--amber {
+  background: var(--vg-amber);
+  box-shadow:
+    0 0 24px var(--vg-amber-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.vg-pill--green {
+  background: var(--vg-green);
+  box-shadow:
+    0 0 24px var(--vg-green-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.vg-pill--blue {
+  background: var(--vg-blue);
+  box-shadow:
+    0 0 24px var(--vg-blue-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Active recording: the white core pulses */
+.vg-pill--pulsing::before { animation: vg-core-pulse 1.6s ease-in-out infinite; }
+@keyframes vg-core-pulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 255, 255, 0.9); opacity: 1; }
+  50%      { box-shadow: 0 0 14px rgba(255, 255, 255, 1);   opacity: 0.85; }
+}
+
+/* =========================================================================
+   STATUS INDICATOR
+   ========================================================================= */
+
+.vg-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--vg-text-muted);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  font-family: var(--vg-font-text);
+}
+.vg-status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.25);
+}
+.vg-status-dot--idle      { background: rgba(255, 255, 255, 0.35); box-shadow: 0 0 6px rgba(255,255,255,0.2); }
+.vg-status-dot--recording { background: #ff6b74; box-shadow: 0 0 10px rgba(255, 107, 116, 0.8); animation: vg-dot-pulse 1.4s ease-in-out infinite; }
+.vg-status-dot--transcribing { background: #ffd06a; box-shadow: 0 0 10px rgba(255, 208, 106, 0.8); animation: vg-dot-pulse 1.4s ease-in-out infinite; }
+.vg-status-dot--generating   { background: #9cc8ff; box-shadow: 0 0 10px rgba(156, 200, 255, 0.8); animation: vg-dot-pulse 1.4s ease-in-out infinite; }
+.vg-status-dot--stopping     { background: #ffbb60; box-shadow: 0 0 10px rgba(255, 187, 96, 0.7); animation: vg-dot-pulse 1.4s ease-in-out infinite; }
+.vg-status-dot--paused       { background: #ffd06a; box-shadow: 0 0 10px rgba(255, 208, 106, 0.6); }
+
+@keyframes vg-dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(0.85); }
+}
+
+/* =========================================================================
+   TYPOGRAPHY HELPERS
+   ========================================================================= */
+
+.vg-eyebrow {
+  font-family: var(--vg-font-text);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+  color: var(--vg-text-muted);
+}
+
+.vg-title {
+  font-family: var(--vg-font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--vg-text);
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.08);
+}
+
+.vg-mono {
+  font-family: var(--vg-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================================
+   CANVAS — the workflow-diagram backdrop as a soft depth field
+   ========================================================================= */
+
+.vg-canvas-bg {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(1000px 600px at 50% 50%, rgba(138, 180, 248, 0.06), transparent 65%),
+    rgba(255, 255, 255, 0.015);
+}
+
+.vg-canvas-bg::before {
+  /* particle-style dot field, masked to fade at edges */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at center, rgba(255, 255, 255, 0.09) 0.9px, transparent 1.2px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+  pointer-events: none;
+}
+
+/* =========================================================================
+   SCROLLBARS — subtle, don't break the glass
+   ========================================================================= */
+
+.vg-glass ::-webkit-scrollbar,
+.vg-canvas-bg ::-webkit-scrollbar { width: 8px; height: 8px; }
+.vg-glass ::-webkit-scrollbar-track,
+.vg-canvas-bg ::-webkit-scrollbar-track { background: transparent; }
+.vg-glass ::-webkit-scrollbar-thumb,
+.vg-canvas-bg ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+.vg-glass ::-webkit-scrollbar-thumb:hover,
+.vg-canvas-bg ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* =========================================================================
+   SELECTION & FOCUS
+   ========================================================================= */
+
+::selection {
+  background: rgba(156, 200, 255, 0.3);
+  color: white;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid rgba(156, 200, 255, 0.6);
+  outline-offset: 2px;
+}

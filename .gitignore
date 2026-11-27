@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+.npm
+
+# Build
+dist/
+out/
+.build/
+
+# Electron
+release/
+
+# Worktrees
+.worktrees/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+
+# Temp
+/tmp/
+*.log
+
+# Whisper model (large binary)
+app/resources/models/
+
+# Superpowers
+.superpowers/
+audio-helper/audio-helper
+
+# Built artefacts / env
+app/resources/audio-helper
+.env*
+!.env.example

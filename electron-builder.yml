@@ -1,0 +1,49 @@
+appId: com.example.flowscribe
+productName: FlowScribe
+copyright: © BoabAI
+
+directories:
+  output: dist
+  buildResources: build
+
+# What gets bundled into app.asar (source code + package.json)
+files:
+  - out/**/*
+  - package.json
+  - '!**/*.map'
+
+# Extra resources live outside app.asar at Contents/Resources/<to>
+extraResources:
+  - from: app/resources/audio-helper
+    to: audio-helper
+  - from: node_modules/whisper-node/lib/whisper.cpp/main
+    to: whisper-main
+  - from: app/resources/models
+    to: models
+  - from: app/resources/tray-icon.png
+    to: tray-icon.png
+
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: zip
+      arch: arm64
+  # Pin the artifact filename. electron-builder's default includes a "-mac"
+  # suffix (e.g. FlowScribe-0.1.0-arm64-mac.zip) which breaks CI globs like
+  # FlowScribe-*-arm64.zip. Using this template produces the cleaner form.
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  minimumSystemVersion: "13.0"
+  # Ad-hoc signing: electron-builder signs with a throwaway identity when
+  # `identity` is null. This is required on Apple Silicon (unsigned arm64
+  # binaries are killed on launch) and works fine without a paid Apple
+  # Developer account.
+  identity: null
+  # hardenedRuntime is only needed alongside notarization with a real
+  # Developer ID, which we are explicitly not doing.
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  extendInfo:
+    LSUIElement: true
+    NSScreenCaptureUsageDescription: >-
+      FlowScribe captures system audio from video calls and meetings
+      to transcribe them and build process diagrams.
